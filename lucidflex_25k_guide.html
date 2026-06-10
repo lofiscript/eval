@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LucidFlex 25K — Evaluation Rules, Made Clear</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F1F3F6;
+    --paper-2:#FFFFFF;
+    --ink:#131C28;
+    --slate:#586676;
+    --slate-2:#8593A2;
+    --emerald:#0E9F6E;
+    --emerald-deep:#0A7D57;
+    --red:#E0484D;
+    --red-deep:#B6383C;
+    --amber:#D99000;
+    --panel:#0F1B2A;
+    --panel-2:#13243a;
+    --panel-grid:rgba(255,255,255,.07);
+    --panel-ink:#E7EDF4;
+    --panel-dim:#8EA1B5;
+    --line:#D7DDE5;
+    --line-soft:#E4E8ED;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;background:var(--paper);color:var(--ink);
+    font-family:'Inter',system-ui,sans-serif;
+    font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:880px;margin:0 auto;padding:0 22px;}
+  h1,h2,h3,h4{font-family:'Space Grotesk',sans-serif;line-height:1.15;letter-spacing:-.01em;}
+  .mono{font-family:'JetBrains Mono',monospace;}
+  a{color:var(--emerald-deep);}
+
+  /* ---------- HERO ---------- */
+  .hero{
+    background:var(--panel);color:var(--panel-ink);
+    border-bottom:3px solid var(--emerald);
+    overflow:hidden;position:relative;
+  }
+  .hero::before{
+    content:"";position:absolute;inset:0;
+    background-image:linear-gradient(var(--panel-grid) 1px,transparent 1px),
+                     linear-gradient(90deg,var(--panel-grid) 1px,transparent 1px);
+    background-size:34px 34px;opacity:.5;
+  }
+  .hero-inner{position:relative;padding:54px 0 46px;}
+  .eyebrow{
+    font-family:'JetBrains Mono',monospace;font-size:12.5px;letter-spacing:.22em;
+    text-transform:uppercase;color:var(--emerald);margin:0 0 18px;
+  }
+  .hero h1{font-size:clamp(34px,7vw,56px);font-weight:700;margin:0 0 14px;color:#fff;}
+  .hero h1 .accent{color:var(--emerald);}
+  .hero p.lead{font-size:18px;color:var(--panel-dim);max-width:560px;margin:0 0 30px;}
+  .stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;}
+  .stat{
+    background:var(--panel-2);border:1px solid rgba(255,255,255,.08);
+    border-radius:12px;padding:16px 14px;
+  }
+  .stat .label{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--panel-dim);margin-bottom:8px;font-weight:500;}
+  .stat .num{font-family:'JetBrains Mono',monospace;font-size:23px;font-weight:700;color:#fff;line-height:1;}
+  .stat .num.green{color:var(--emerald);}
+  .stat .num.red{color:#ff8589;}
+  .stat .sub{font-size:11.5px;color:var(--slate-2);margin-top:6px;}
+  @media(max-width:620px){.stat-row{grid-template-columns:repeat(2,1fr);}}
+
+  /* ---------- SECTIONS ---------- */
+  section{padding:46px 0;border-bottom:1px solid var(--line-soft);}
+  .num-tag{
+    font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;
+    color:var(--emerald-deep);letter-spacing:.1em;display:inline-block;margin-bottom:10px;
+  }
+  h2{font-size:clamp(25px,4.5vw,33px);font-weight:600;margin:0 0 8px;}
+  h2 + .sub-h{color:var(--slate);font-size:16.5px;margin:0 0 26px;}
+  h3{font-size:20px;font-weight:600;margin:30px 0 10px;}
+  p{margin:0 0 16px;}
+  strong{font-weight:600;}
+  .pill{
+    display:inline-block;font-family:'JetBrains Mono',monospace;font-size:13px;
+    background:#fff;border:1px solid var(--line);border-radius:7px;padding:2px 9px;font-weight:500;
+  }
+  .pill.green{color:var(--emerald-deep);border-color:#bfe6d6;background:#ecf8f3;}
+  .pill.red{color:var(--red-deep);border-color:#f3cccd;background:#fcecec;}
+  .pill.amber{color:#9a6700;border-color:#f0dca6;background:#fbf3dd;}
+
+  /* glossary */
+  .gloss{display:grid;gap:1px;background:var(--line-soft);border:1px solid var(--line-soft);border-radius:var(--radius);overflow:hidden;}
+  .gloss .term{background:var(--paper-2);padding:16px 18px;}
+  .gloss .term .w{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:16.5px;}
+  .gloss .term .w .native{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--slate-2);font-weight:400;margin-left:8px;}
+  .gloss .term .d{font-size:15px;color:var(--slate);margin-top:3px;}
+
+  /* callout */
+  .note{border-radius:var(--radius);padding:18px 20px;margin:22px 0;font-size:15.5px;border:1px solid;}
+  .note .nt{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:14px;letter-spacing:.02em;display:flex;align-items:center;gap:8px;margin-bottom:6px;}
+  .note.tip{background:#ecf8f3;border-color:#bfe6d6;color:#0c5c41;}
+  .note.warn{background:#fcecec;border-color:#f3cccd;color:#8a2c30;}
+  .note.key{background:#fbf3dd;border-color:#f0dca6;color:#7a5500;}
+  .note p{margin:0 0 8px;}.note p:last-child{margin:0;}
+
+  /* cards */
+  .cards{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:22px 0;}
+  @media(max-width:620px){.cards{grid-template-columns:1fr;}}
+  .card{background:var(--paper-2);border:1px solid var(--line);border-radius:var(--radius);padding:20px;}
+  .card h4{font-size:16px;margin:0 0 6px;font-weight:600;}
+  .card .big{font-family:'JetBrains Mono',monospace;font-size:30px;font-weight:700;margin:4px 0;}
+  .card .big.green{color:var(--emerald-deep);}.card .big.red{color:var(--red-deep);}
+  .card p{font-size:14.5px;color:var(--slate);margin:0;}
+
+  /* figure / svg panel */
+  figure{margin:26px 0;}
+  .panel{background:var(--panel);border-radius:var(--radius);padding:22px 18px 14px;overflow:hidden;}
+  .panel svg{display:block;width:100%;height:auto;}
+  figcaption{font-size:13.5px;color:var(--slate);text-align:center;margin-top:12px;padding:0 10px;}
+  .legend{display:flex;flex-wrap:wrap;gap:14px 20px;justify-content:center;margin-top:14px;}
+  .legend span{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--panel-dim);font-family:'JetBrains Mono',monospace;}
+  .legend i{width:16px;height:3px;border-radius:2px;display:inline-block;}
+  .legend i.dot{width:9px;height:9px;border-radius:50%;}
+
+  /* table */
+  table{width:100%;border-collapse:collapse;margin:22px 0;font-size:14.5px;background:var(--paper-2);border-radius:var(--radius);overflow:hidden;border:1px solid var(--line);}
+  th,td{padding:11px 13px;text-align:left;border-bottom:1px solid var(--line-soft);}
+  th{background:var(--panel);color:#fff;font-family:'Space Grotesk',sans-serif;font-weight:500;font-size:13px;letter-spacing:.02em;}
+  td.mono,th.mono{font-family:'JetBrains Mono',monospace;}
+  tr:last-child td{border-bottom:none;}
+  td .up{color:var(--emerald-deep);font-weight:600;}
+  td .pass{color:var(--emerald-deep);font-weight:700;}
+  .tbl-scroll{overflow-x:auto;}
+
+  /* checklist */
+  .check li{list-style:none;padding-left:30px;position:relative;margin-bottom:11px;font-size:15.5px;}
+  .check{padding:0;margin:18px 0;}
+  .check li::before{content:"";position:absolute;left:0;top:4px;width:18px;height:18px;border-radius:5px;background:var(--emerald);
+    -webkit-mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='white' d='M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z'/></svg>") center/14px no-repeat;
+    mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='white' d='M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z'/></svg>") center/14px no-repeat;}
+  .check.x li::before{background:var(--red);
+    -webkit-mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='white' d='M18.3 5.7 12 12l6.3 6.3-1.4 1.4L10.6 13.4 4.3 19.7 2.9 18.3 9.2 12 2.9 5.7l1.4-1.4 6.3 6.3 6.3-6.3z'/></svg>") center/13px no-repeat;
+    mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='white' d='M18.3 5.7 12 12l6.3 6.3-1.4 1.4L10.6 13.4 4.3 19.7 2.9 18.3 9.2 12 2.9 5.7l1.4-1.4 6.3 6.3 6.3-6.3z'/></svg>") center/13px no-repeat;}
+
+  /* interactive calc */
+  .calc{background:var(--panel);border-radius:var(--radius);padding:24px 22px;color:var(--panel-ink);margin:24px 0;}
+  .calc h4{color:#fff;margin:0 0 4px;font-size:18px;}
+  .calc .hint{color:var(--panel-dim);font-size:13.5px;margin:0 0 20px;}
+  .calc label{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--panel-dim);display:block;margin-bottom:10px;}
+  .calc input[type=range]{width:100%;accent-color:var(--emerald);}
+  .calc .readout{display:flex;justify-content:space-between;align-items:baseline;margin-top:6px;}
+  .calc .bal{font-family:'JetBrains Mono',monospace;font-size:30px;font-weight:700;color:#fff;}
+  .calc-out{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:22px;}
+  @media(max-width:560px){.calc-out{grid-template-columns:1fr;}}
+  .calc-out .box{background:var(--panel-2);border:1px solid rgba(255,255,255,.09);border-radius:10px;padding:15px;}
+  .calc-out .box .l{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--panel-dim);margin-bottom:7px;}
+  .calc-out .box .v{font-family:'JetBrains Mono',monospace;font-size:24px;font-weight:700;}
+  #statusLine{margin-top:18px;padding:13px 16px;border-radius:10px;font-size:14.5px;font-weight:500;font-family:'Inter',sans-serif;}
+
+  .foot{padding:34px 0 50px;color:var(--slate-2);font-size:13px;}
+  .foot .disc{background:var(--paper-2);border:1px solid var(--line);border-radius:12px;padding:16px 18px;color:var(--slate);}
+  .toc{font-family:'JetBrains Mono',monospace;font-size:13px;display:flex;flex-wrap:wrap;gap:8px;margin-top:24px;}
+  .toc a{background:var(--panel-2);color:var(--panel-dim);text-decoration:none;padding:5px 11px;border-radius:7px;border:1px solid rgba(255,255,255,.08);}
+  .toc a:hover{color:#fff;border-color:var(--emerald);}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap hero-inner">
+    <p class="eyebrow">Lucid Trading · Futures Evaluation</p>
+    <h1>The <span class="accent">LucidFlex 25K</span> rulebook, in plain English.</h1>
+    <p class="lead">You already know how to trade. This guide only explains the <em>rules of the test</em> — the goal you must reach, the line you must not cross, and how the "drawdown" really moves. No confusing finance jargon.</p>
+    <div class="stat-row">
+      <div class="stat"><div class="label">Account size</div><div class="num">$25,000</div><div class="sub">Your starting balance</div></div>
+      <div class="stat"><div class="label">Profit goal</div><div class="num green">+$1,250</div><div class="sub">Reach $26,250</div></div>
+      <div class="stat"><div class="label">Max loss limit</div><div class="num red">$1,000</div><div class="sub">End-of-day only</div></div>
+      <div class="stat"><div class="label">Daily loss limit</div><div class="num">None</div><div class="sub">No daily cap</div></div>
+    </div>
+    <nav class="toc">
+      <a href="#words">Words first</a>
+      <a href="#goal">Profit goal</a>
+      <a href="#loss">Loss limit</a>
+      <a href="#draw">Drawdown</a>
+      <a href="#calc">Calculator</a>
+      <a href="#example">Example week</a>
+      <a href="#fail">What fails you</a>
+      <a href="#funded">After you pass</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- WORDS FIRST -->
+  <section id="words">
+    <span class="num-tag">01 — VOCABULARY</span>
+    <h2>A few words to learn first</h2>
+    <p class="sub-h">These words appear everywhere in this guide. Read them once, then the rest is easy.</p>
+    <div class="gloss">
+      <div class="term"><div class="w">Evaluation <span class="native">("the eval" / "the test")</span></div><div class="d">A practice account where you must prove you can make money safely. Pass it, and Lucid gives you a funded account that pays you real money.</div></div>
+      <div class="term"><div class="w">Balance</div><div class="d">How much money is in your account right now. You start at $25,000.</div></div>
+      <div class="term"><div class="w">Profit target <span class="native">(goal)</span></div><div class="d">The amount of profit you must make to pass. Here it is <strong>$1,250</strong>. So your balance must reach <strong>$26,250</strong>.</div></div>
+      <div class="term"><div class="w">Max Loss Limit <span class="native">(MLL)</span></div><div class="d">The lowest your balance is allowed to go. It is a <em>floor</em>. Touch it, and you fail. This floor is what people call the "drawdown."</div></div>
+      <div class="term"><div class="w">Breach <span class="native">(fail)</span></div><div class="d">When you break a rule (usually touching the floor). The account stops. You must buy a new one to try again.</div></div>
+      <div class="term"><div class="w">End of Day <span class="native">(EOD)</span></div><div class="d">The moment the trading day closes (4:45 PM New York time). Lucid only checks your floor at this moment — not during the day. This is the most important idea in the whole guide.</div></div>
+      <div class="term"><div class="w">Flatten</div><div class="d">Close all your positions so you hold nothing. You must flatten before the day ends every day — no holding overnight.</div></div>
+      <div class="term"><div class="w">Trailing</div><div class="d">"Following behind." Your floor follows your balance upward as you make profit. (Explained with a picture below.)</div></div>
+    </div>
+    <div class="note key">
+      <div class="nt">⌖ The one rule that beats every other firm</div>
+      <p>On most firms the floor moves <strong>all day long</strong>, tick by tick. If your profit goes up and then comes back down during the day, the floor stays at the high — and can stop you out. <strong>LucidFlex does not do this.</strong> Your floor is only measured at the <em>end of the day</em>. During the day you can drop deep into a loss and recover, and nothing happens. This gives you a lot of room to breathe.</p>
+    </div>
+  </section>
+
+  <!-- PROFIT GOAL -->
+  <section id="goal">
+    <span class="num-tag">02 — THE GOAL</span>
+    <h2>The profit goal: +$1,250</h2>
+    <p class="sub-h">What you must reach to pass — plus two rules that decide <em>how</em> you reach it.</p>
+    <p>To pass, your account balance must close a day at <span class="pill green">$26,250</span> or higher. That is your starting $25,000 plus <strong>$1,250</strong> of profit. Simple. But two extra rules control the shape of your run:</p>
+
+    <div class="cards">
+      <div class="card">
+        <h4>Rule A · Trade at least 2 days</h4>
+        <div class="big">2 days</div>
+        <p>You must trade on <strong>2 separate days</strong>, minimum. Even if you make all $1,250 on day one, the test will not finish until you have traded on a second day. There is no time limit, so take as many days as you need.</p>
+      </div>
+      <div class="card">
+        <h4>Rule B · The 50% consistency rule</h4>
+        <div class="big">≤ 50%</div>
+        <p>Your <strong>single best day</strong> cannot be more than half of your total profit. This stops people from passing on one lucky gamble. It only applies during the eval — it disappears once you are funded.</p>
+      </div>
+    </div>
+
+    <h3>How the 50% rule works (with numbers)</h3>
+    <p>Say your total profit is $1,300. Half of that is $650. So <strong>no single day</strong> can have made more than $650.</p>
+    <ul class="check x">
+      <li><strong>Fails:</strong> Day 1 = +$1,100, Day 2 = +$200. Total $1,300, but day 1 is 85% of it — too much.</li>
+    </ul>
+    <ul class="check">
+      <li><strong>Passes:</strong> Day 1 = +$480, Day 2 = +$430, Day 3 = +$390. Total $1,300, biggest day is 37%. Safe.</li>
+    </ul>
+    <div class="note tip">
+      <div class="nt">✦ Easy way to stay safe</div>
+      <p>Aim to make your profit in <strong>3 or 4 roughly equal days</strong>, and overshoot the goal a little (e.g. $1,300–$1,400 instead of exactly $1,250). Even, spread-out days will always pass the 50% rule.</p>
+    </div>
+  </section>
+
+  <!-- LOSS LIMIT -->
+  <section id="loss">
+    <span class="num-tag">03 — THE LIMIT</span>
+    <h2>The loss limit: a floor at $1,000 below</h2>
+    <p class="sub-h">Think of it as the floor of a room. If your balance falls and touches it, the test ends.</p>
+    <p>Your Max Loss Limit is <span class="pill red">$1,000</span>. When you start at $25,000, your floor sits at <strong>$24,000</strong>. As long as your balance stays above $24,000, you are fine.</p>
+    <p>Now the important part — there are <strong>two</strong> things this floor does <em>not</em> do, and they both help you:</p>
+    <div class="cards">
+      <div class="card">
+        <h4>No daily loss limit</h4>
+        <div class="big">None</div>
+        <p>Many firms also stop you if you lose too much in a <em>single</em> day. LucidFlex has <strong>no</strong> such daily cap. Your only loss line is the one $1,000 floor.</p>
+      </div>
+      <div class="card">
+        <h4>Not checked during the day</h4>
+        <div class="big">EOD only</div>
+        <p>The floor is only measured at the close (4:45 PM ET). You can be down $1,800 in the middle of the day and recover — the firm never sees it. Only your <strong>closing</strong> balance counts.</p>
+      </div>
+    </div>
+    <div class="note warn">
+      <div class="nt">⚠ The catch</div>
+      <p>Because the firm only looks at the <em>close</em>, what matters is where you <strong>finish</strong> each day, not where you were in the middle. If you close a day below your floor, you breach — there is no "it was just intraday" excuse at the close. Always know your floor before the day ends.</p>
+    </div>
+  </section>
+
+  <!-- DRAWDOWN -->
+  <section id="draw">
+    <span class="num-tag">04 — THE BIG ONE</span>
+    <h2>Drawdown: how the floor moves</h2>
+    <p class="sub-h">"Drawdown" just means your floor. Here it is a <em>trailing</em> floor that rises with you — then locks. This is where most people get confused, so we go slow.</p>
+
+    <p>Your floor does not stay at $24,000 forever. As you make profit and close each day higher, the floor <strong>follows you up</strong>, always staying $1,000 below your best closing balance. This is the "trailing" part.</p>
+
+    <p>But — and this is the gift — the floor only rises <strong>up to a point</strong>. Once your account climbs high enough, the floor <strong>locks</strong> and stops moving. After it locks, you can fall all the way back near your starting money without failing. For the 25K account the key levels are fixed:</p>
+
+    <div class="tbl-scroll">
+    <table>
+      <tr><th>Level</th><th class="mono">Amount</th><th>What it means</th></tr>
+      <tr><td>Starting balance</td><td class="mono">$25,000</td><td>Where you begin. Floor starts $1,000 below.</td></tr>
+      <tr><td>Starting floor</td><td class="mono">$24,000</td><td>Your first Max Loss Limit.</td></tr>
+      <tr><td>Initial Trail Balance</td><td class="mono">$26,100</td><td>Once a <em>close</em> goes above this, the floor locks.</td></tr>
+      <tr><td>Locked floor</td><td class="mono">$25,100</td><td>Where the floor stops forever — just $100 above your start.</td></tr>
+      <tr><td>Profit goal</td><td class="mono">$26,250</td><td>Close here to pass. (Above the trail, so by the time you pass, your floor is already locked.)</td></tr>
+    </table>
+    </div>
+
+    <h3>Watch the floor climb, then lock</h3>
+    <p>This picture shows one passing week. The <span style="color:var(--emerald-deep);font-weight:600">green dots</span> are where your balance closes each day. The <span style="color:var(--red-deep);font-weight:600">red line</span> is your floor, following $1,000 below — until day 3, when your close passes $26,100 and the floor <strong>locks at $25,100</strong>.</p>
+
+    <figure>
+      <div class="panel">
+        <svg viewBox="0 0 640 380" role="img" aria-label="Chart showing closing balances rising while the floor trails below then locks">
+          <defs>
+            <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#0E9F6E" stop-opacity=".22"/>
+              <stop offset="1" stop-color="#0E9F6E" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <!-- y gridlines / labels.  Map: $23,800 -> y=350 ; $26,400 -> y=40 -->
+          <!-- scale: value v -> y = 350 - (v-23800)/(26400-23800)*310 -->
+          <!-- 26400:40  26250:58  26100:76  25100:195  25000:207  24000:326  23800:350 -->
+          <g font-family="JetBrains Mono, monospace" font-size="11" fill="#8EA1B5">
+            <line x1="70" y1="58" x2="610" y2="58" stroke="#ffffff" stroke-opacity=".07"/>
+            <text x="62" y="62" text-anchor="end">$26,250</text>
+            <line x1="70" y1="76" x2="610" y2="76" stroke="#D99000" stroke-opacity=".5" stroke-dasharray="4 4"/>
+            <text x="62" y="80" text-anchor="end" fill="#E2A93A">$26,100</text>
+            <line x1="70" y1="195" x2="610" y2="195" stroke="#ffffff" stroke-opacity=".07"/>
+            <text x="62" y="199" text-anchor="end">$25,100</text>
+            <line x1="70" y1="207" x2="610" y2="207" stroke="#ffffff" stroke-opacity=".07"/>
+            <text x="62" y="211" text-anchor="end">$25,000</text>
+            <line x1="70" y1="326" x2="610" y2="326" stroke="#ffffff" stroke-opacity=".07"/>
+            <text x="62" y="330" text-anchor="end">$24,000</text>
+          </g>
+          <!-- goal band -->
+          <rect x="70" y="40" width="540" height="18" fill="#0E9F6E" opacity=".14"/>
+          <text x="600" y="52" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#7FD9B6">PASS ZONE</text>
+
+          <!-- x positions: Start=110, D1=210, D2=310, D3=410, D4=510 -->
+          <!-- balance closes: Start 25000(207) D1 25480(150.7) D2 25910(99.5) D3 26300(46.4) D4 26350(40.4) -->
+          <!-- floor: start 24000(326) D1 24480(268.8) D2 24910(217.6) D3 lock 25100(195) D4 25100(195) -->
+
+          <!-- area under balance -->
+          <path d="M110,207 L210,150.7 L310,99.5 L410,46.4 L510,40.4 L510,350 L110,350 Z" fill="url(#fade)"/>
+
+          <!-- floor line (red, stepped trailing then flat) -->
+          <polyline points="110,326 210,268.8 310,217.6 410,195 510,195"
+            fill="none" stroke="#E0484D" stroke-width="2.5" stroke-linejoin="round"/>
+          <!-- lock marker -->
+          <circle cx="410" cy="195" r="4.5" fill="#E0484D"/>
+          <g font-family="Space Grotesk, sans-serif" font-size="11.5" fill="#ff9a9d">
+            <text x="420" y="184" font-weight="600">floor LOCKS here</text>
+            <text x="420" y="172" font-size="10" fill="#E0848A">stops at $25,100</text>
+          </g>
+
+          <!-- balance line (green) -->
+          <polyline points="110,207 210,150.7 310,99.5 410,46.4 510,40.4"
+            fill="none" stroke="#0E9F6E" stroke-width="3" stroke-linejoin="round"/>
+          <!-- balance dots -->
+          <g>
+            <circle cx="110" cy="207" r="5" fill="#0F1B2A" stroke="#0E9F6E" stroke-width="2.5"/>
+            <circle cx="210" cy="150.7" r="5" fill="#0F1B2A" stroke="#0E9F6E" stroke-width="2.5"/>
+            <circle cx="310" cy="99.5" r="5" fill="#0F1B2A" stroke="#0E9F6E" stroke-width="2.5"/>
+            <circle cx="410" cy="46.4" r="5.5" fill="#0E9F6E" stroke="#0E9F6E" stroke-width="2.5"/>
+            <circle cx="510" cy="40.4" r="5" fill="#0F1B2A" stroke="#0E9F6E" stroke-width="2.5"/>
+          </g>
+          <!-- x labels -->
+          <g font-family="JetBrains Mono, monospace" font-size="11" fill="#8EA1B5" text-anchor="middle">
+            <text x="110" y="368">Start</text>
+            <text x="210" y="368">Day 1</text>
+            <text x="310" y="368">Day 2</text>
+            <text x="410" y="368">Day 3</text>
+            <text x="510" y="368">Day 4</text>
+          </g>
+          <!-- gap arrow note at start -->
+          <g font-family="Space Grotesk, sans-serif" font-size="10.5" fill="#7FD9B6">
+            <text x="120" y="280">$1,000 gap</text>
+          </g>
+        </svg>
+        <div class="legend">
+          <span><i class="dot" style="background:#0E9F6E"></i>Closing balance</span>
+          <span><i style="background:#E0484D"></i>Your floor (MLL)</span>
+          <span><i style="background:#D99000"></i>Trail trigger $26,100</span>
+        </div>
+      </div>
+      <figcaption>The floor stays $1,000 below your best close while you climb. The moment a close crosses $26,100, the floor freezes at $25,100 and never moves again — so even a big drop later cannot break you below $25,100.</figcaption>
+    </figure>
+
+    <div class="note tip">
+      <div class="nt">✦ Why the lock is so good</div>
+      <p>After the floor locks at $25,100, your original $25,000 is basically protected. You could give back almost all your profit and still keep trading. This is why traders call LucidFlex "forgiving." Getting to the lock just means closing a few profitable days in a row.</p>
+    </div>
+    <div class="note warn">
+      <div class="nt">⚠ Before the lock, be careful</div>
+      <p>Until you cross $26,100, the floor is still trailing close behind you. If you have one big winning close and then a bad day, the floor may have risen high enough to catch you. Size smaller early, get to the lock, <em>then</em> relax.</p>
+    </div>
+  </section>
+
+  <!-- CALCULATOR -->
+  <section id="calc">
+    <span class="num-tag">05 — TRY IT</span>
+    <h2>See your floor for any balance</h2>
+    <p class="sub-h">Move the slider to any end-of-day balance. The tool shows where your floor sits and how much room you have left.</p>
+    <div class="calc">
+      <h4>Floor calculator · 25K account</h4>
+      <p class="hint">This assumes the balance shown is your <strong>highest closing balance so far</strong>. Floor = that balance minus $1,000, but never higher than $25,100, and never below $24,000.</p>
+      <label for="balSlider">End-of-day balance</label>
+      <input id="balSlider" type="range" min="23500" max="26600" step="10" value="25000">
+      <div class="readout"><span class="bal mono" id="balVal">$25,000</span></div>
+      <div class="calc-out">
+        <div class="box"><div class="l">Your floor (MLL)</div><div class="v" id="floorVal" style="color:#ff8589">$24,000</div></div>
+        <div class="box"><div class="l">Room above floor</div><div class="v" id="roomVal" style="color:#7FD9B6">$1,000</div></div>
+      </div>
+      <div id="statusLine">Floor is still trailing. Keep closing higher to reach the lock at $26,100.</div>
+    </div>
+  </section>
+
+  <!-- EXAMPLE -->
+  <section id="example">
+    <span class="num-tag">06 — A FULL WEEK</span>
+    <h2>A clean passing run, day by day</h2>
+    <p class="sub-h">Here is one calm way to pass — small, even days that satisfy every rule at once.</p>
+    <div class="tbl-scroll">
+    <table>
+      <tr>
+        <th>Day</th>
+        <th class="mono">Profit</th>
+        <th class="mono">Close</th>
+        <th class="mono">Floor after close</th>
+        <th>Notes</th>
+      </tr>
+      <tr><td>Day 1</td><td class="mono"><span class="up">+$480</span></td><td class="mono">$25,480</td><td class="mono">$24,480</td><td>Floor trails up $480.</td></tr>
+      <tr><td>Day 2</td><td class="mono"><span class="up">+$430</span></td><td class="mono">$25,910</td><td class="mono">$24,910</td><td>Still trailing close behind.</td></tr>
+      <tr><td>Day 3</td><td class="mono"><span class="up">+$390</span></td><td class="mono">$26,300</td><td class="mono">$25,100 🔒</td><td>Close passed $26,100 → floor <strong>locks</strong>. Past $26,250 → goal met.</td></tr>
+      <tr><td>Result</td><td class="mono"><span class="pass">+$1,300</span></td><td class="mono"><span class="pass">PASS</span></td><td class="mono">$25,100</td><td>3 days (≥2 ✓). Biggest day $480 = 37% (≤50% ✓).</td></tr>
+    </table>
+    </div>
+    <div class="note tip">
+      <div class="nt">✦ For your MNQ scalping</div>
+      <p>In Micro Nasdaq (MNQ) points, the goal of $1,250 is about <strong>625 points</strong>, and the $1,000 floor is about <strong>500 points</strong> (1 MNQ point = $2). The $480 day above is roughly <strong>240 points</strong> — a normal target inside one of your kill-zone windows. Spread it across a few sessions and the consistency rule takes care of itself.</p>
+    </div>
+  </section>
+
+  <!-- WHAT FAILS YOU -->
+  <section id="fail">
+    <span class="num-tag">07 — AVOID THESE</span>
+    <h2>What makes you fail</h2>
+    <p class="sub-h">Four ways traders breach this account. None of them have to happen to you.</p>
+    <ul class="check x">
+      <li><strong>Closing the day below your floor.</strong> The single hard rule. Know your floor number before 4:45 PM ET every day.</li>
+      <li><strong>Passing on one big day.</strong> Breaking the 50% rule. Spread your profit across days.</li>
+      <li><strong>Holding overnight.</strong> All positions must be flat by 4:45 PM ET. No overnight, no weekend holds, on any Lucid account.</li>
+      <li><strong>Trading too many contracts at once.</strong> Each account size has a maximum position size, and going over it can end the account instantly with no warning. <strong>Check your exact contract limit in your Lucid portal</strong> before you size up.</li>
+    </ul>
+    <div class="note warn">
+      <div class="nt">⚠ News and very fast scalping</div>
+      <p>Trading straight through high-impact US news can be restricted, and extremely fast scalping (trades under ~5 seconds) that makes up most of your profit can be flagged for review. As an ICT/SMC trader this rarely affects you, but flatten before red-folder news and you stay clean.</p>
+    </div>
+  </section>
+
+  <!-- FUNDED -->
+  <section id="funded">
+    <span class="num-tag">08 — THE REWARD</span>
+    <h2>After you pass: the funded account</h2>
+    <p class="sub-h">A short look at what changes once you are funded — so you know what you are working toward.</p>
+    <div class="cards">
+      <div class="card"><h4>Your share of profit</h4><div class="big green">90%</div><p>You keep 90% of what you make. Lucid keeps 10%.</p></div>
+      <div class="card"><h4>Smallest payout</h4><div class="big">$500</div><p>You can request a withdrawal once you have at least $500 in profit. Payouts process fast — often within ~15 minutes.</p></div>
+      <div class="card"><h4>Profitable days before payout</h4><div class="big">5 days</div><p>You need around 5 days with a small minimum profit each (roughly $100 — confirm the current number in your portal) before your first withdrawal.</p></div>
+      <div class="card"><h4>Time between payouts</h4><div class="big">5 days</div><p>LucidFlex runs on a 5-day payout cycle.</p></div>
+    </div>
+    <p>Two rules also get <strong>easier</strong> once funded: the 50% consistency rule is <strong>removed</strong>, and there is still <strong>no daily loss limit</strong>. The trade-off is a <strong>scaling plan</strong> — your contract size starts smaller and grows as your profit grows, so you "earn back" full size. After your first payout, your floor moves to the locked $25,100 level. Six payouts move you toward LucidLive, where you trade real capital.</p>
+  </section>
+
+  <!-- QUICK REFERENCE -->
+  <section style="border-bottom:none;">
+    <span class="num-tag">09 — KEEP THIS</span>
+    <h2>One-screen summary</h2>
+    <div class="tbl-scroll">
+    <table>
+      <tr><th>Item</th><th class="mono">LucidFlex 25K</th></tr>
+      <tr><td>Starting balance</td><td class="mono">$25,000</td></tr>
+      <tr><td>Profit goal</td><td class="mono">+$1,250 → close at $26,250</td></tr>
+      <tr><td>Max Loss Limit (floor)</td><td class="mono">$1,000 · End-of-day trailing</td></tr>
+      <tr><td>Starting floor</td><td class="mono">$24,000</td></tr>
+      <tr><td>Floor locks once close passes</td><td class="mono">$26,100</td></tr>
+      <tr><td>Locked floor (final)</td><td class="mono">$25,100</td></tr>
+      <tr><td>Daily loss limit</td><td class="mono">None</td></tr>
+      <tr><td>Minimum trading days</td><td class="mono">2</td></tr>
+      <tr><td>Consistency rule (eval only)</td><td class="mono">Best day ≤ 50% of total profit</td></tr>
+      <tr><td>Time limit</td><td class="mono">None</td></tr>
+      <tr><td>Overnight holds</td><td class="mono">Not allowed · flatten by 4:45 PM ET</td></tr>
+      <tr><td>Funded profit split</td><td class="mono">90% to you</td></tr>
+    </table>
+    </div>
+  </section>
+
+  <div class="foot">
+    <div class="disc">
+      <strong>Verify before you buy.</strong> These figures come from Lucid Trading's official LucidFlex drawdown page and current rule summaries (checked June 2026). Prop firms change rules often, so always confirm the live numbers — profit target, floor, contract limit, and payout rules — inside your own Lucid portal and the <a href="https://support.lucidtrading.com/en/">official help center</a> before paying. This guide is educational and is not financial advice.
+    </div>
+  </div>
+
+</main>
+
+<script>
+  (function(){
+    var START=25000, MLL=1000, TRAIL=26100, LOCK=25100, FLOOR0=24000;
+    var slider=document.getElementById('balSlider');
+    var balVal=document.getElementById('balVal');
+    var floorVal=document.getElementById('floorVal');
+    var roomVal=document.getElementById('roomVal');
+    var status=document.getElementById('statusLine');
+
+    function fmt(n){var sign=n<0?'-':'';return sign+'$'+Math.abs(Math.round(n)).toLocaleString('en-US');}
+
+    function update(){
+      var bal=parseInt(slider.value,10);
+      // floor = bal - 1000, capped between FLOOR0 and LOCK
+      var floor = bal - MLL;
+      var locked = false;
+      if(floor >= LOCK){ floor = LOCK; locked = true; }
+      if(floor < FLOOR0){ floor = FLOOR0; }
+      var room = bal - floor;
+
+      balVal.textContent = fmt(bal);
+      floorVal.textContent = fmt(floor);
+      roomVal.textContent = fmt(room);
+
+      if(bal < floor){
+        // not really reachable given slider min, but guard anyway
+        status.style.background='rgba(224,72,77,.18)';
+        status.style.color='#ff9a9d';
+        status.textContent='⨯ Below the floor — this would be a breach (fail).';
+      } else if(locked){
+        status.style.background='rgba(14,159,110,.18)';
+        status.style.color='#7FD9B6';
+        var passNote = bal>=26250 ? ' You have also reached the $26,250 profit goal.' : '';
+        status.textContent='🔒 Floor is LOCKED at $25,100 and will not move again. Your starting money is protected.'+passNote;
+      } else {
+        status.style.background='rgba(217,144,0,.16)';
+        status.style.color='#E2A93A';
+        var need = TRAIL - bal;
+        status.textContent='↑ Floor is still trailing. Close about '+fmt(need)+' higher (reach $26,100) to lock the floor.';
+      }
+    }
+    slider.addEventListener('input',update);
+    update();
+  })();
+</script>
+
+</body>
+</html>
